@@ -1137,6 +1137,7 @@ typedef struct {
 	int				g_overbounce;
 
 	qboolean		synchronousClients;
+	int				g_gibsNewEvGibPlayerParmProtocol;
 
 	int				ospEnc;
 	qboolean		defrag;
@@ -1408,7 +1409,7 @@ void CG_LightningBoltBeam( vec3_t start, vec3_t end );
 void CG_ScorePlum( int client, const vec3_t origin, int score );
 
 void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
-				const vec3_t playerVelocity,
+				const vec3_t playerVelocity, const int knockbackSpeed,
 				const lerpFrame_t *bodyAnimation );
 void CG_GibPlayerOld( const vec3_t playerOrigin );
 void CG_BigExplode( vec3_t playerOrigin );
