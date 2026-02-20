@@ -748,6 +748,9 @@ qboolean ClientUserinfoChanged( int clientNum ) {
 	// they'd mispredict overbounces.
 	client->pers.pmove_overbounce = s[0] ? atoi( s ) != 0 : qtrue;
 
+	client->pers.cg_gibsBetterCameraOnGib =
+		atoi( Info_ValueForKey( userinfo, "cg_gibsBetterCameraOnGib" ) );
+
 	// set name
 	Q_strncpyz( oldname, client->pers.netname, sizeof( oldname ) );
 	s = Info_ValueForKey( userinfo, "name" );
