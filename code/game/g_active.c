@@ -898,6 +898,7 @@ void ClientThink_real( gentity_t *ent ) {
 		|| ( g_overbounce.integer == 1 && client->pers.pmove_overbounce );
 
 	VectorCopy( client->ps.origin, client->oldOrigin );
+	VectorCopy( client->ps.velocity, client->oldVelocity );
 
 #ifdef MISSIONPACK
 		if (level.intermissionQueued != 0 && g_singlePlayer.integer) {
