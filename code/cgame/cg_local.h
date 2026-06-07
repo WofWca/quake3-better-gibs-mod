@@ -1139,7 +1139,7 @@ typedef struct {
 	int				g_overbounce;
 
 	qboolean		synchronousClients;
-	int				g_gibsNewEvGibPlayerParmProtocol;
+	int				g_gibsNewEvGibPlayerProtocol;
 
 	int				ospEnc;
 	qboolean		defrag;
