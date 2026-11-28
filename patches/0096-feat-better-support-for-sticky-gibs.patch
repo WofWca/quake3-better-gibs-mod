@@ -1,0 +1,35 @@
+From bad560276031bde06a85ccdc7a3974875dd3596d Mon Sep 17 00:00:00 2001
+From: WofWca <wofwca@protonmail.com>
+Date: Sat, 28 Nov 2026 15:01:59 +0400
+Subject: [PATCH] feat: better support for sticky gibs
+
+Previously one could achieve "sticky gibs" by setting
+`cg_gibsBounceFactor -0.975` and `cg_gibsBounceFactorRandomness 0`.
+Now one can simply `\set cg_gibsBounceFactor 0`
+to get them all to stick,
+or to e.g. `\set cg_gibsBounceFactorRandomness 2`
+to get half of them to stick.
+
+Although it's not a "well-supported feature",
+a one-line change is worth it.
+---
+ code/cgame/cg_localents.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/code/cgame/cg_localents.c b/code/cgame/cg_localents.c
+index 5f5b29a8c..3dd4d10c9 100644
+--- a/code/cgame/cg_localents.c
++++ b/code/cgame/cg_localents.c
+@@ -416,7 +416,8 @@ void CG_ReflectVelocity( localEntity_t *le, trace_t *trace, vec3_t velocityDiffe
+ 	// check for stop, making sure that even on low FPS systems it doesn't bobble
+ 	if ( trace->allsolid || 
+ 		( trace->plane.normal[2] > 0 && 
+-		( le->pos.trDelta[2] < 40 || le->pos.trDelta[2] < -cg.frametime * le->pos.trDelta[2] ) ) ) {
++		( le->pos.trDelta[2] < 40 || le->pos.trDelta[2] < -cg.frametime * le->pos.trDelta[2] ) ||
++		( le->bounceFactor <= 0 ) ) ) {
+ 		le->pos.trType = TR_STATIONARY;
+ 	} else {
+ 
+-- 
+2.56.1
+
