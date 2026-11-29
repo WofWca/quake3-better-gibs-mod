@@ -146,6 +146,7 @@ void CG_BloodTrail( localEntity_t *le ) {
 
 	for ( ; t <= t2; t += step ) {
 		BG_EvaluateTrajectory( &le->pos, t, newOrigin );
+		newOrigin[2] += cg_gibsBloodTrailOffsetZ.value;
 
 		blood = CG_SmokePuff( newOrigin, vec3_origin, 
 					  20,		// radius
