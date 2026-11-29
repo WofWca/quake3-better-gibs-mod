@@ -189,6 +189,9 @@ CG_CVAR( cg_gibsRotationFactor, "cg_gibsRotationFactor", "1.0", CVAR_ARCHIVE,
 // Not archived because experimental
 CG_CVAR( cg_gibsBloodTrailPeriod, "cg_gibsBloodTrailPeriod", "150", 0,
 	"How often in milliseconds gibs leave blood \"clouds\"" )
+CG_CVAR( cg_gibsBloodTrailOffsetZ, "cg_gibsBloodTrailOffsetZ", "5.0", 0,
+	"Offset blood trail \"puffs\" vertically this many units away "
+	"from the center of a gib piece" )
 CG_CVAR( cg_gibsBleedOnImpact, "cg_gibsBleedOnImpact", "0", 0,
 	"Spurt blood when a gib piece collides with something, "
 	"in addition to leaving a blood mark on the surface "
