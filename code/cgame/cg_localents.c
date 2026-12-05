@@ -415,7 +415,7 @@ void CG_ReflectVelocity( localEntity_t *le, trace_t *trace, vec3_t velocityDiffe
 	}
 }
 
-#define DEFAULT_GIB_SIZE 2
+#define DEFAULT_GIB_SIZE 2.25
 static void GetFragmentMinsMaxs( const localEntity_t *le, vec3_t mins, vec3_t maxs ) {
 	VectorCopy( vec3_origin, mins );
 	VectorCopy( vec3_origin, maxs );
