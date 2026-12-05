@@ -529,9 +529,9 @@ static void CG_AddFragment( localEntity_t *le ) {
 	GetFragmentMinsMaxs( le, mins, maxs );
 	// trace a line from previous position to new position
 	CG_Trace( &trace, le->refEntity.origin, mins, maxs, newOrigin, -1, CONTENTS_SOLID );
+	VectorCopy( trace.endpos, le->refEntity.origin );
 	if ( trace.fraction == 1.0 ) {
 		// still in free fall
-		VectorCopy( newOrigin, le->refEntity.origin );
 
 		if ( le->leFlags & LEF_TUMBLE ) {
 			vec3_t angles;
