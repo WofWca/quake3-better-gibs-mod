@@ -579,7 +579,7 @@ static void CG_LaunchGib( const vec3_t origin, const vec3_t angles,
 	AnglesToAxis( angles, re->axis );
 	re->hModel = hModel;
 
-	le->pos.trType = TR_GRAVITY;
+	le->pos.trType = cg_gibsGravity.integer ? TR_GRAVITY : TR_LINEAR;
 	VectorCopy( origin, le->pos.trBase );
 	VectorCopy( velocity, le->pos.trDelta );
 	le->pos.trTime = cg.time;
