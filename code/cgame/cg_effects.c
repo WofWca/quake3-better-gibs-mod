@@ -564,7 +564,7 @@ static void CG_LaunchGib( const vec3_t origin, const vec3_t angles,
 						const int randSeed ) {
 	localEntity_t	*le;
 	refEntity_t		*re;
-	int seed = randSeed;
+	int seed = cg_oldGibs.integer ? rand() : randSeed;
 
 	le = CG_AllocLocalEntity();
 	re = &le->refEntity;
@@ -573,7 +573,7 @@ static void CG_LaunchGib( const vec3_t origin, const vec3_t angles,
 	le->startTime = cg.time;
 	// Up to 60% extra, which is the vanilla 3000ms for the default 5000.
 	le->endTime = le->startTime +
-		(int)( cg_gibsDuration.integer * ( 1 + random() * 0.6f ) );
+		(int)( cg_gibsDuration.integer * ( 1 + Q_random(&seed) * 0.6f ) );
 
 	VectorCopy( origin, re->origin );
 	AnglesToAxis( angles, re->axis );
