@@ -177,7 +177,8 @@ CG_CVAR( cg_gibsStopPlayerSounds, "cg_gibsStopPlayerSounds", "1", 0,
 CG_CVAR( cg_gibsMaxSimultaneousBounceSounds, "cg_gibsMaxSimultaneousBounceSounds", "3", 0,
 	"Limit the amount of \"splat\" sounds per a few milliseconds" )
 CG_CVAR( cg_gibsGravity, "cg_gibsGravity", "1", 0,
-	"How much the gibs are affected by gravity. Only 0 and 1 are supported." )
+	"How much the gibs are affected by gravity. Only 0 and 1 are supported.\n"
+	"Gibs of players with the flight powerup ignore gravity regardless." )
 CG_CVAR( cg_gibsBounceFactor, "cg_gibsBounceFactor", "0.4", CVAR_ARCHIVE,
 	"Fraction of speed that gibs preserve when bouncing off a surface.\n"
 	"If negative, gibs will stick to surfaces." )

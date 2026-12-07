@@ -560,7 +560,8 @@ CG_LaunchGib
 */
 static void CG_LaunchGib( const vec3_t origin, const vec3_t angles,
 						const vec3_t velocity, qhandle_t hModel,
-						const qboolean fireTrail, const int knockbackSpeed,
+						const qboolean fireTrail, const qboolean gravity,
+						const int knockbackSpeed,
 						const int randSeed ) {
 	localEntity_t	*le;
 	refEntity_t		*re;
@@ -579,7 +580,7 @@ static void CG_LaunchGib( const vec3_t origin, const vec3_t angles,
 	AnglesToAxis( angles, re->axis );
 	re->hModel = hModel;
 
-	le->pos.trType = cg_gibsGravity.integer ? TR_GRAVITY : TR_LINEAR;
+	le->pos.trType = gravity ? TR_GRAVITY : TR_LINEAR;
 	VectorCopy( origin, le->pos.trBase );
 	VectorCopy( velocity, le->pos.trDelta );
 	le->pos.trTime = cg.time;
@@ -738,7 +739,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 					const vec3_t knockbackDir, const int knockbackSpeedOriginal,
 					const vec3_t explosionPointOriginal,
 					const lerpFrame_t *bodyAnimation, const clientInfo_t *ci,
-					const int randSeed ) {
+					const qboolean flight, const int randSeed ) {
 	int i;
 	vec3_t	baseOrigin, origin, velocity;
 	// Generally only the head should have pitch,
@@ -789,6 +790,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 	const qboolean fireTrail =
 		cg_gibsFireTrailMinKnockback.integer >= 0 &&
 		knockbackSpeed >= cg_gibsFireTrailMinKnockback.integer;
+	const qboolean gravity = cg_gibsGravity.integer && !flight;
 	qboolean skullLaunched = qfalse; // launch only one skull.
 
 	if ( !cg_blood.integer ) {
@@ -966,10 +968,10 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 			perPieceKnockback, velocity );
 		AddOutwardVelocity( origin, outwardCenter, baseOutwardVelocity, velocity );
 		if ( !skullLaunched && (Q_rand(&seed) & 1) ) {
-			CG_LaunchGib( origin, lookDirAngles, velocity, cgs.media.gibSkull, fireTrail, knockbackSpeed, Q_rand(&seed) );
+			CG_LaunchGib( origin, lookDirAngles, velocity, cgs.media.gibSkull, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 			skullLaunched = qtrue;
 		} else {
-			CG_LaunchGib( origin, lookDirAngles, velocity, cgs.media.gibBrain, fireTrail, knockbackSpeed, Q_rand(&seed) );
+			CG_LaunchGib( origin, lookDirAngles, velocity, cgs.media.gibBrain, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		}
 		if (--numGibs <= 0) {
 			return;
@@ -991,7 +993,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 			AddKnockbackVelocity( origin, explosionPoint, knockbackDir,
 				perPieceKnockback, velocity );
 			AddOutwardVelocity( origin, outwardCenter, baseOutwardVelocity, velocity );
-			CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibBrain, fireTrail, knockbackSpeed, Q_rand(&seed) );
+			CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibBrain, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 			// Don't decrement `numGibs`. This is extra.
 		}
 
@@ -1005,7 +1007,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		AddKnockbackVelocity( origin, explosionPoint, knockbackDir,
 			perPieceKnockback, velocity );
 		AddOutwardVelocity( origin, outwardCenter, 0.5 * baseOutwardVelocity, velocity );
-		CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibAbdomen, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibAbdomen, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1029,7 +1031,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		VectorCopy( bodyAngles, angles );
 		angles[ROLL] += 70;
 		angles[PITCH] += 45;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1046,7 +1048,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		AddKnockbackVelocity( origin, explosionPoint, knockbackDir,
 			perPieceKnockback, velocity );
 		AddOutwardVelocity( origin, outwardCenter, 0.5 * baseOutwardVelocity, velocity );
-		CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibChest, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibChest, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1066,7 +1068,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		VectorCopy( bodyAngles, angles );
 		angles[PITCH] -= 80;
 		angles[YAW] += 50;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibFist, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibFist, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1090,7 +1092,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		AddKnockbackVelocity( origin, explosionPoint, knockbackDir,
 			perPieceKnockback, velocity );
 		AddOutwardVelocity( origin, outwardCenter, baseOutwardVelocity, velocity );
-		CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibFoot, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibFoot, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1114,7 +1116,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		VectorCopy( bodyAngles, angles );
 		angles[ROLL] -= 90;
 		angles[PITCH] -= 75;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibForearm, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibForearm, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1129,7 +1131,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		AddKnockbackVelocity( origin, explosionPoint, knockbackDir,
 			perPieceKnockback, velocity );
 		AddOutwardVelocity( origin, outwardCenter, baseOutwardVelocity, velocity );
-		CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibIntestine, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, bodyAngles, velocity, cgs.media.gibIntestine, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1153,7 +1155,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		VectorCopy( bodyAngles, angles );
 		angles[ROLL] -= 30;
 		angles[PITCH] -= 15;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibLeg, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibLeg, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1176,7 +1178,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		AddOutwardVelocity( origin, outwardCenter, baseOutwardVelocity, velocity );
 		VectorCopy( bodyAngles, angles );
 		angles[PITCH] += 15;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibLeg, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibLeg, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1204,7 +1206,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		angles[ROLL] += 90;
 		angles[YAW] += 180;
 		angles[PITCH] -= 30;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1229,7 +1231,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		VectorCopy( bodyAngles, angles );
 		angles[ROLL] += 90;
 		angles[PITCH] += 10;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1260,7 +1262,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		angles[ROLL] += 90;
 		angles[YAW] += 180;
 		angles[PITCH] -= 30;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1279,7 +1281,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		AddOutwardVelocity( origin, outwardCenter, baseOutwardVelocity, velocity );
 		VectorCopy( bodyAngles, angles );
 		angles[PITCH] -= 45;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibFoot, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibFoot, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1305,7 +1307,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 		VectorCopy( bodyAngles, angles );
 		angles[ROLL] += 85;
 		angles[PITCH] += 90;
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibForearm, fireTrail, knockbackSpeed, Q_rand(&seed) );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibForearm, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 		if (--numGibs <= 0) {
 			return;
 		}
@@ -1331,7 +1333,7 @@ void CG_GibPlayer( const vec3_t playerOrigin, const vec3_t playerAngles,
 			angles[0] += Q_random(&seed) * 360;
 			angles[1] += Q_random(&seed) * 360;
 			angles[2] += Q_random(&seed) * 360;
-			CG_LaunchGib( origin, angles, velocity, cgs.media.gibIntestine, fireTrail, knockbackSpeed, Q_rand(&seed) );
+			CG_LaunchGib( origin, angles, velocity, cgs.media.gibIntestine, fireTrail, gravity, knockbackSpeed, Q_rand(&seed) );
 			if (--numGibs <= 0) {
 				return;
 			}
@@ -1817,7 +1819,11 @@ void CG_GibPlayer2( const centity_t *cent, const entityState_t *es,
 
 	CG_GibPlayer( origin, torsoAngles, *vel, knockbackDir, knockbackSpeed,
 		explosionFound ? explosionPoint : NULL,
-		&torsoAnimation, ci, randSeed );
+		&torsoAnimation, ci,
+		// The server clears powerups on death, so this only works
+		// when the gib event runs ahead of the target's state (`cg_gibsNoLerpDelay`).
+		targEsValid && ( targEs->powerups & ( 1 << PW_FLIGHT ) ),
+		randSeed );
 
 	if ( cg_gibsBloodyScreenDuration.value > 0 && targNum != cg.snap->ps.clientNum ) {
 		CG_GibCheckBloodyScreen( origin );
@@ -1838,9 +1844,9 @@ void CG_GibPlayerOld( const vec3_t playerOrigin ) {
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
 	if ( rand() & 1 ) {
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibSkull, qfalse, 0, 0 );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibSkull, qfalse, cg_gibsGravity.integer, 0, 0 );
 	} else {
-		CG_LaunchGib( origin, angles, velocity, cgs.media.gibBrain, qfalse, 0, 0 );
+		CG_LaunchGib( origin, angles, velocity, cgs.media.gibBrain, qfalse, cg_gibsGravity.integer, 0, 0 );
 	}
 
 	// allow gibs to be turned off for speed
@@ -1852,55 +1858,55 @@ void CG_GibPlayerOld( const vec3_t playerOrigin ) {
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibAbdomen, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibAbdomen, qfalse, cg_gibsGravity.integer, 0, 0 );
 
 	VectorCopy( playerOrigin, origin );
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibArm, qfalse, cg_gibsGravity.integer, 0, 0 );
 
 	VectorCopy( playerOrigin, origin );
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibChest, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibChest, qfalse, cg_gibsGravity.integer, 0, 0 );
 
 	VectorCopy( playerOrigin, origin );
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibFist, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibFist, qfalse, cg_gibsGravity.integer, 0, 0 );
 
 	VectorCopy( playerOrigin, origin );
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibFoot, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibFoot, qfalse, cg_gibsGravity.integer, 0, 0 );
 
 	VectorCopy( playerOrigin, origin );
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibForearm, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibForearm, qfalse, cg_gibsGravity.integer, 0, 0 );
 
 	VectorCopy( playerOrigin, origin );
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibIntestine, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibIntestine, qfalse, cg_gibsGravity.integer, 0, 0 );
 
 	VectorCopy( playerOrigin, origin );
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibLeg, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibLeg, qfalse, cg_gibsGravity.integer, 0, 0 );
 
 	VectorCopy( playerOrigin, origin );
 	velocity[0] = crandom()*GIB_VELOCITY;
 	velocity[1] = crandom()*GIB_VELOCITY;
 	velocity[2] = GIB_JUMP + crandom()*GIB_VELOCITY;
-	CG_LaunchGib( origin, angles, velocity, cgs.media.gibLeg, qfalse, 0, 0 );
+	CG_LaunchGib( origin, angles, velocity, cgs.media.gibLeg, qfalse, cg_gibsGravity.integer, 0, 0 );
 }
 
 /*
