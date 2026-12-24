@@ -464,7 +464,7 @@ void body_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, const
 	}
 
 	if ( ShouldPostponeDeathOrGib( meansOfDeath ) ) {
-		self->gibScheduled = qtrue;
+		self->gibPostponed = qtrue;
 	} else {
 		GibEntity( self, killer, dir, damage );
 	}
@@ -811,7 +811,7 @@ void player_die( gentity_t *self, gentity_t *inflictor, gentity_t *attacker, con
 	if ( (self->health <= GIB_HEALTH && !(contents & CONTENTS_NODROP) && g_blood.integer) || meansOfDeath == MOD_SUICIDE) {
 		// gib death
 		if ( ShouldPostponeDeathOrGib( meansOfDeath ) ) {
-			self->gibScheduled = qtrue;
+			self->gibPostponed = qtrue;
 		} else {
 			GibEntity( self, killer, dir, damage );
 		}

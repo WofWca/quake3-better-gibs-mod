@@ -130,7 +130,7 @@ struct gentity_s {
 	// where animation index is [0, 2]
 	int			setDeathAnimScheduled;
 	// Whether to `GibEntity` after applying all the pellets of a shotgun shot.
-	qboolean	gibScheduled;
+	qboolean	gibPostponed;
 
 	int			damage;
 	int			splashDamage;	// quad will increase this without increasing radius

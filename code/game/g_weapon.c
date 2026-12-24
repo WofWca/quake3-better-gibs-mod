@@ -393,7 +393,7 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, int seed,
 			continue;
 		}
 
-		if ( ent2->gibScheduled ) {
+		if ( ent2->gibPostponed ) {
 			// Just fall back to "half of all the pellets hit".
 			int damageFallback = DEFAULT_SHOTGUN_DAMAGE * s_quadFactor
 				* DEFAULT_SHOTGUN_DAMAGE / 2;
@@ -440,7 +440,7 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, int seed,
 			SetFlNoKnockback( ent2 );
 		}
 
-		ent2->gibScheduled = qfalse;
+		ent2->gibPostponed = qfalse;
 		ent2->setDeathAnimScheduled = 0;
 	}
 
