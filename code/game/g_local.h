@@ -128,7 +128,7 @@ struct gentity_s {
 	// 0 means "nothing is scheduled",
 	// otherwise this represents (animation index + 1),
 	// where animation index is [0, 2]
-	int			setDeathAnimScheduled;
+	int			setDeathAnimPostponed;
 	// Whether to `GibEntity` after applying all the pellets of a shotgun shot.
 	qboolean	gibPostponed;
 

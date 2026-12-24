@@ -406,10 +406,10 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, int seed,
 		// then we must not play the normal death sound,
 		// and setting the animation is also not needed.
 		// This is also in line with how it works in `player_die`.
-		else if ( ent2->setDeathAnimScheduled ) {
+		else if ( ent2->setDeathAnimPostponed ) {
 			// Copy-pasted from `player_die`.
 
-			const int i = ent2->setDeathAnimScheduled - 1;
+			const int i = ent2->setDeathAnimPostponed - 1;
 			int anim;
 
 			switch ( i ) {
@@ -441,7 +441,7 @@ static void ShotgunPattern( const vec3_t origin, const vec3_t origin2, int seed,
 		}
 
 		ent2->gibPostponed = qfalse;
-		ent2->setDeathAnimScheduled = 0;
+		ent2->setDeathAnimPostponed = 0;
 	}
 
 	// unlagged
